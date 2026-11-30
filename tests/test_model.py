@@ -32,10 +32,11 @@ CASES = {
     "sleep16": {"SLEEP": 16},
     "sleep16_dream_canon": {"SLEEP": 16, "DREAM": 0.5, "CANON": 4},
     "bf16": {"BF16": True},
+    "ponder": {"PONDER": True},
     "combined": {"DEPTH_ATTN": 2, "HALTING": True, "LOOP_EMBED": True, "KV_SHARE": True},
 }
 # Switches that add parameters but must not change the function at init, so warm-starting is safe.
-NO_OP_AT_INIT = ["canon4", "depth_attn", "history_gated", "history_mean", "loop_embed", "loop_consist"]
+NO_OP_AT_INIT = ["ponder", "canon4", "depth_attn", "history_gated", "history_mean", "loop_embed", "loop_consist"]
 
 
 def build(**switches):
@@ -223,3 +224,20 @@ def test_bf16_uses_bfloat16_params_and_fp32_master_weights(tmp_path):
     opt.update(m, grads)
     mx.eval(m.parameters(), opt.state)
     assert all(v.dtype == mx.bfloat16 for _, v in tree_flatten(m.parameters()))
+
+
+def test_ponder_loss_is_expected_ce_plus_kl():
+    """With every lambda forced to 0, all halting mass sits on the last loop, so the reconstruction term is that
+    loop's CE and the KL equals -log prior(last loop)."""
+    train, m = build(PONDER=True, ANSWER_W=1.0, FIRST_ANSWER_W=1.0)
+    m.halt.bias = mx.array([-1e4])
+    x = batch()
+    loss, ce = m.loss(x, 4)
+    lam = train.PONDER_LAMBDA_P
+    prior = np.array([lam * (1 - lam) ** n for n in range(4)])
+    prior /= prior.sum()
+    assert abs(loss.item() - (ce.item() - train.PONDER_BETA * math.log(prior[-1]))) < 1e-4
+    assert m(x[:, :-1], loops=4).shape == (2, 48, 256) and m.mean_loops_per_token == 4.0
+    m.halt.bias = mx.array([1e4])                     # always halt: eval stops every token after loop 1
+    assert mx.abs(m(x[:, :-1], loops=4) - m.loop_readouts(x[:, :-1], 4)[0]).max().item() < 1e-5
+    assert m.mean_loops_per_token == 1.0

@@ -1,0 +1,37 @@
+params: 7.29M  effective depth: 10
+warm-started from /Users/jchacker5/.cache/inkling-autoresearch/looped-matched.safetensors; 0 new tensors at init: []
+step     0 | t    0.0s | lr 1.00e-05 | loops 4 | train_bpb 1.6025 | 10.4k tok/s
+step    50 | t   77.1s | lr 7.49e-05 | loops 4 | train_bpb 1.5909 | 9.5k tok/s
+step   100 | t  158.1s | lr 4.78e-05 | loops 4 | train_bpb 1.5873 | 11.0k tok/s
+step   150 | t  233.4s | lr 2.27e-05 | loops 4 | train_bpb 1.5840 | 10.8k tok/s
+---
+val_bpb:              1.607808
+reason_id:            0.975000
+reason_ood:           0.470000
+reason_floor_id:      0.062500
+reason_floor_ood:     0.062500
+kappa_id:             0.973333
+kappa_ood:            0.434667
+mean_loops_per_token: 4.000000
+params:               7290240
+weights_mb_bf16:      13.905029
+kv_kb_per_token:      15.000000
+bytes_f:              22444800.000000
+f_mib:                21.405029
+latency_ms_b1:        11.456270
+latency_ms_b1_t100:   2.956604
+train_peak_mem_gb:    9.950064
+eval_peak_mem_gb:     1.650608
+peak_mem_gb:          9.950064
+training_seconds:     300.840331
+steps:                196
+tokens_M:             3.211264
+recipe:               R
+base:                 looped-matched
+harness:              65ba393be2
+eval_seed:            424242
+valid:                True
+reason_by_hop:        2:0.975 4:0.990 6:0.960 8:0.670 10:0.270
+kappa_by_hop:         2:+0.973 4:+0.989 6:+0.957 8:+0.648 10:+0.221
+loops=2   val_bpb=1.7667 reason_id=0.577 reason_ood=0.085 kappa_id=+0.548 mean_loops=2.00
+loops=8   val_bpb=1.6849 reason_id=0.953 reason_ood=0.735 kappa_id=+0.950 mean_loops=8.00
